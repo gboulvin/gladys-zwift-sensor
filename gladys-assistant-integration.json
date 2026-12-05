@@ -4,176 +4,331 @@
   "name": "Zwift Sensor",
   "description": {
     "en": "Zwift activity: online, power, heart rate, speed, altitude and progress",
-    "fr": "Intégration Zwift Sensor pour Gladys Assistant.",
-    "de": "Zwift Sensor-Integration für Gladys Assistant.",
-    "es": "Integración de Zwift Sensor para Gladys Assistant."
+    "fr": "Activité Zwift : en ligne, puissance, cardio, vitesse, altitude et progression",
+    "de": "Zwift-Aktivität: online, Leistung, Puls, Tempo, Höhe und Fortschritt",
+    "es": "Actividad Zwift: en línea, potencia, pulso, velocidad, altitud y progreso"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-zwift-sensor:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-zwift-sensor/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Zwift has no public API: the integration signs in with your Zwift account and reads the live state of one rider. Use a dedicated account if you can.",
+        "fr": "Zwift n'a pas d'API publique : l'intégration se connecte avec votre compte Zwift et lit l'état en direct d'un coureur. Utilisez un compte dédié si possible.",
+        "de": "Zwift hat keine öffentliche API: Die Integration meldet sich mit deinem Zwift-Konto an und liest den Live-Status eines Fahrers. Nutze nach Möglichkeit ein eigenes Konto.",
+        "es": "Zwift no tiene API pública: la integración inicia sesión con tu cuenta de Zwift y lee el estado en vivo de un ciclista. Usa una cuenta dedicada si puedes."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/snicker/zwift_hass",
+          "label": {
+            "en": "Home Assistant Zwift Sensor",
+            "fr": "Zwift Sensor pour Home Assistant",
+            "de": "Zwift Sensor für Home Assistant",
+            "es": "Zwift Sensor para Home Assistant"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "zwift_username",
+      "type": "string",
+      "label": {
+        "en": "Zwift e-mail",
+        "fr": "E-mail Zwift",
+        "de": "Zwift-E-Mail",
+        "es": "Correo de Zwift"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "E-mail address of the Zwift account.",
+        "fr": "Adresse e-mail du compte Zwift.",
+        "de": "E-Mail-Adresse des Zwift-Kontos.",
+        "es": "Correo electrónico de la cuenta de Zwift."
+      },
+      "placeholder": {
+        "en": "name@example.com",
+        "fr": "nom@exemple.com",
+        "de": "name@beispiel.de",
+        "es": "nombre@ejemplo.com"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "zwift_password",
+      "type": "secret",
+      "label": {
+        "en": "Zwift password",
+        "fr": "Mot de passe Zwift",
+        "de": "Zwift-Passwort",
+        "es": "Contraseña de Zwift"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Password of the Zwift account, stored by Gladys.",
+        "fr": "Mot de passe du compte Zwift, conservé par Gladys.",
+        "de": "Passwort des Zwift-Kontos, von Gladys gespeichert.",
+        "es": "Contraseña de la cuenta de Zwift, guardada por Gladys."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "player_id",
+      "type": "number",
+      "label": {
+        "en": "Player id",
+        "fr": "Identifiant du joueur",
+        "de": "Spieler-ID",
+        "es": "Id de jugador"
+      },
+      "description": {
+        "en": "Zwift player id of the rider to follow (the number in the Zwift profile URL).",
+        "fr": "Identifiant Zwift du coureur à suivre (le nombre dans l'URL du profil Zwift).",
+        "de": "Zwift-Spieler-ID des Fahrers (die Zahl in der Profil-URL von Zwift).",
+        "es": "Id de Zwift del ciclista a seguir (el número de la URL del perfil)."
+      },
+      "placeholder": {
+        "en": "e.g. 1234567",
+        "fr": "ex. 1234567",
+        "de": "z. B. 1234567",
+        "es": "p. ej. 1234567"
+      },
+      "required": true,
+      "min": 1,
+      "max": 999999999999
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often Zwift is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de Zwift, en secondes (une minute minimum).",
+        "de": "Wie oft Zwift gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Cada cuánto se lee Zwift, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Zwift connection",
+        "fr": "Tester la connexion Zwift",
+        "de": "Zwift-Verbindung testen",
+        "es": "Probar la conexión con Zwift"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "ride_started",
+      "label": {
+        "en": "Rider is on Zwift",
+        "fr": "Le coureur est sur Zwift",
+        "de": "Fahrer ist auf Zwift",
+        "es": "El ciclista está en Zwift"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The rider just joined the game.",
+        "fr": "Le coureur vient de rejoindre le jeu.",
+        "de": "Der Fahrer ist dem Spiel gerade beigetreten.",
+        "es": "El ciclista acaba de entrar al juego."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
+          "label": {
+            "en": "Rider",
+            "fr": "Coureur",
+            "de": "Fahrer",
+            "es": "Ciclista"
+          }
+        }
+      ],
+      "variables": []
+    },
+    {
+      "key": "ride_ended",
+      "label": {
+        "en": "Rider left Zwift",
+        "fr": "Le coureur a quitté Zwift",
+        "de": "Fahrer hat Zwift verlassen",
+        "es": "El ciclista salió de Zwift"
+      },
+      "description": {
+        "en": "The rider left the game; the distance is the last one seen.",
+        "fr": "Le coureur a quitté le jeu ; la distance est la dernière connue.",
+        "de": "Der Fahrer hat das Spiel verlassen; die Strecke ist die zuletzt bekannte.",
+        "es": "El ciclista salió del juego; la distancia es la última conocida."
+      },
+      "fields": [
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Rider",
+            "fr": "Coureur",
+            "de": "Fahrer",
+            "es": "Ciclista"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "key": "distance",
+          "type": "number",
+          "label": {
+            "en": "Distance (km)",
+            "fr": "Distance (km)",
+            "de": "Strecke (km)",
+            "es": "Distancia (km)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "level_up",
+      "label": {
+        "en": "Rider gained a level",
+        "fr": "Le coureur gagne un niveau",
+        "de": "Fahrer steigt ein Level auf",
+        "es": "El ciclista sube de nivel"
+      },
+      "description": {
+        "en": "The Zwift level of the rider increased.",
+        "fr": "Le niveau Zwift du coureur a augmenté.",
+        "de": "Das Zwift-Level des Fahrers ist gestiegen.",
+        "es": "El nivel de Zwift del ciclista ha subido."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Rider",
+            "fr": "Coureur",
+            "de": "Fahrer",
+            "es": "Ciclista"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "level",
+          "type": "number",
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neues Level",
+            "es": "Nuevo nivel"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_rider",
+      "label": {
+        "en": "Read the rider now",
+        "fr": "Lire le coureur maintenant",
+        "de": "Fahrer jetzt lesen",
+        "es": "Leer al ciclista ahora"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the rider state from Zwift without waiting for the next refresh.",
+        "fr": "Lit l'état du coureur sur Zwift sans attendre le prochain rafraîchissement.",
+        "de": "Liest den Fahrerstatus von Zwift, ohne die nächste Aktualisierung abzuwarten.",
+        "es": "Lee el estado del ciclista en Zwift sin esperar a la siguiente actualización."
+      },
+      "timeout_seconds": 30,
+      "fields": [],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "online",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Online",
+            "fr": "En ligne",
+            "de": "Online",
+            "es": "En línea"
+          }
+        },
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Power (W)",
+            "fr": "Puissance (W)",
+            "de": "Leistung (W)",
+            "es": "Potencia (W)"
+          }
+        },
+        {
+          "key": "heart_rate",
+          "type": "number",
+          "label": {
+            "en": "Heart rate",
+            "fr": "Fréquence cardiaque",
+            "de": "Herzfrequenz",
+            "es": "Pulso"
+          }
+        },
+        {
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Speed (km/h)",
+            "fr": "Vitesse (km/h)",
+            "de": "Tempo (km/h)",
+            "es": "Velocidad (km/h)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "rider_status",
+      "label": {
+        "en": "Zwift rider",
+        "fr": "Coureur Zwift",
+        "de": "Zwift-Fahrer",
+        "es": "Ciclista Zwift"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Live power, heart rate and speed, level and online status.",
+        "fr": "Puissance, cardio et vitesse en direct, niveau et état en ligne.",
+        "de": "Live-Leistung, Puls und Tempo, Level und Online-Status.",
+        "es": "Potencia, pulso y velocidad en vivo, nivel y estado en línea."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 30
     }
   ]
 }
